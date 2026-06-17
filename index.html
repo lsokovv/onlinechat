@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>lsokovv — Portfolio</title>
+<style>
+  :root{
+    --bg-deep:#040b1a;
+    --bg-mid:#081634;
+    --bg-card:#0d1f44;
+    --bg-card-2:#0a1730;
+    --line:#1c3568;
+    --blue:#3b7dff;
+    --blue-soft:#7aa6ff;
+    --blue-dim:rgba(59,125,255,0.18);
+    --white:#f5f8ff;
+    --white-dim:rgba(245,248,255,0.68);
+    --white-faint:rgba(245,248,255,0.4);
+    --radius:14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--bg-deep); color:var(--white); font-family:var(--sans); scroll-behavior:smooth; }
+  body{ overflow-x:hidden; }
+  .hidden{ display:none !important; }
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; border-radius:10px; }
+  code{ font-family:var(--mono); }
+
+  /* ---------- buttons ---------- */
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px 24px; border-radius:999px; font-size:14.5px; font-weight:600; letter-spacing:.2px; cursor:pointer; border:1px solid transparent; transition:transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease; white-space:nowrap; }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:linear-gradient(135deg,var(--blue),#6a4bff); color:#fff; box-shadow:0 8px 24px -8px rgba(59,125,255,.65); }
+  .btn-primary:hover{ box-shadow:0 10px 30px -6px rgba(59,125,255,.85); }
+  .btn-outline{ background:transparent; border-color:var(--line); color:var(--white); }
+  .btn-outline:hover{ border-color:var(--blue-soft); color:var(--blue-soft); }
+  .btn-ghost{ background:var(--blue-dim); border:1px solid var(--line); color:var(--white-dim); padding:10px 18px; font-size:13.5px; }
+  .btn-ghost:hover{ color:var(--white); border-color:var(--blue-soft); }
+  .btn-ghost.small{ padding:6px 12px; font-size:12px; }
+  .btn-link{ background:none; border:none; color:var(--blue-soft); font-size:13.5px; cursor:pointer; padding:4px; text-decoration:underline; text-underline-offset:3px; }
+  button{ font-family:inherit; }
+  input,textarea{ font-family:var(--sans); background:var(--bg-card-2); border:1px solid var(--line); color:var(--white); border-radius:10px; padding:13px 14px; font-size:14.5px; outline:none; transition:border-color .15s ease; width:100%; }
+  input:focus,textarea:focus{ border-color:var(--blue-soft); }
+  textarea{ resize:vertical; min-height:90px; }
+
+  /* ---------- entry overlay ---------- */
+  .entry-overlay{ position:fixed; inset:0; z-index:100; background:radial-gradient(circle at 30% 20%, #0c1f4a 0%, var(--bg-deep) 65%); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .entry-card{ width:100%; max-width:380px; background:var(--bg-card); border:1px solid var(--line); border-radius:20px; padding:36px 30px; box-shadow:0 30px 80px -20px rgba(0,0,0,.6); }
+  .entry-logo{ font-family:var(--mono); font-size:15px; color:var(--blue-soft); letter-spacing:1px; margin-bottom:22px; }
+  .entry-card h1{ font-size:24px; margin:0 0 6px; }
+  .entry-card p{ color:var(--white-dim); font-size:14px; margin:0 0 20px; }
+  .entry-card input{ margin-bottom:12px; }
+  .entry-card .btn{ width:100%; margin-bottom:10px; }
+  .error-text{ color:#ff6b81; font-size:13px; margin:-4px 0 12px; }
+
+  /* ---------- header ---------- */
+  .nav{ position:fixed; top:0; left:0; right:0; z-index:50; backdrop-filter:blur(14px); background:rgba(4,11,26,.7); border-bottom:1px solid var(--line); }
+  .nav-inner{ max-width:1180px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; gap:20px; }
+  .brand{ font-family:var(--mono); font-size:15px; color:var(--white); letter-spacing:.5px; flex-shrink:0; }
+  .nav-links{ display:flex; gap:26px; font-size:14px; color:var(--white-dim); flex-wrap:wrap; }
+  .nav-links a:hover{ color:var(--blue-soft); }
+  .nav-user{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--white-dim); flex-shrink:0; }
+  .status-dot{ width:8px; height:8px; border-radius:50%; background:#36e27a; box-shadow:0 0 0 3px rgba(54,226,122,.18); flex-shrink:0; animation:pulse 2s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.45;} }
+  .badge{ background:linear-gradient(135deg,var(--blue),#6a4bff); color:#fff; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; letter-spacing:.5px; }
+
+  /* ---------- sections ---------- */
+  .section{ max-width:1180px; margin:0 auto; padding:90px 24px; }
+  .eyebrow{ font-family:var(--mono); font-size:12.5px; color:var(--blue-soft); letter-spacing:2px; margin-bottom:14px; }
+  .section h2{ font-size:34px; margin:0 0 26px; letter-spacing:-.5px; }
+
+  /* ---------- hero ---------- */
+  .hero{ position:relative; min-height:100vh; display:flex; align-items:center; padding:120px 24px 60px; overflow:hidden; }
+  .hero canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.85; }
+  .hero-content{ position:relative; z-index:1; max-width:760px; margin:0 auto; text-align:center; }
+  .hero-content .eyebrow{ display:inline-block; }
+  .hero h1{ font-size:clamp(36px,7vw,64px); line-height:1.06; margin:10px 0 22px; letter-spacing:-1px; }
+  .hero-sub{ color:var(--white-dim); font-size:17px; max-width:560px; margin:0 auto 34px; line-height:1.6; }
+  .hero-actions{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+  /* ---------- about ---------- */
+  .about-grid{ display:grid; grid-template-columns:340px 1fr; gap:48px; align-items:center; }
+  .about-grid h2{ font-size:28px; margin:0 0 14px; }
+  .about-grid p{ color:var(--white-dim); line-height:1.7; font-size:15.5px; }
+  .skills{ display:flex; flex-wrap:wrap; gap:10px; list-style:none; padding:0; margin:20px 0 0; }
+  .skills li{ background:var(--bg-card); border:1px solid var(--line); padding:8px 14px; border-radius:999px; font-size:13px; font-family:var(--mono); color:var(--blue-soft); }
+
+  /* ---------- projects ---------- */
+  .projects-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  .tilt-card{ background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; transform-style:preserve-3d; transition:transform .12s ease, box-shadow .25s ease; will-change:transform; }
+  .tilt-card:hover{ box-shadow:0 26px 50px -16px rgba(59,125,255,.35); border-color:var(--blue-soft); }
+  .tilt-card img{ border-radius:0; aspect-ratio:16/10; object-fit:cover; width:100%; }
+  .tilt-body{ padding:20px 22px 24px; }
+  .tilt-body h3{ margin:0 0 8px; font-size:18px; }
+  .tilt-body p{ color:var(--white-dim); font-size:14px; line-height:1.6; margin:0 0 14px; }
+  .tag-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tag{ font-family:var(--mono); font-size:11.5px; color:var(--blue-soft); background:var(--blue-dim); padding:4px 9px; border-radius:6px; }
+
+  /* ---------- posts ---------- */
+  .composer{ background:var(--bg-card-2); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-bottom:30px; }
+  .composer textarea{ background:transparent; border:none; font-size:18px; line-height:1.6; font-family:var(--mono); padding:4px 2px; min-height:80px; }
+  .composer textarea:focus{ border:none; outline:none; }
+  .composer input{ background:transparent; border:none; border-top:1px solid var(--line); border-radius:0; margin-top:10px; padding-top:14px; font-size:13.5px; }
+  .composer-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
+  .composer-footer span{ font-family:var(--mono); font-size:12.5px; color:var(--white-faint); }
+  .posts-list{ display:flex; flex-direction:column; gap:18px; }
+  .post-card{ background:var(--bg-card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; }
+  .post-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; color:var(--white-faint); }
+  .post-author{ color:var(--blue-soft); font-weight:600; font-family:var(--mono); }
+  .post-text{ font-size:15px; line-height:1.65; white-space:pre-wrap; margin:0 0 12px; }
+  .post-card img{ margin-top:10px; max-height:360px; object-fit:cover; width:100%; }
+
+  /* ---------- video chat ---------- */
+  .video-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px; }
+  .video-box{ position:relative; background:#000; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; aspect-ratio:4/3; }
+  .video-box video{ width:100%; height:100%; object-fit:cover; }
+  .video-label{ position:absolute; bottom:10px; left:12px; font-family:var(--mono); font-size:12px; background:rgba(4,11,26,.7); padding:4px 10px; border-radius:6px; }
+  .video-controls{ background:var(--bg-card-2); border:1px solid var(--line); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; gap:16px; }
+  .my-id{ font-size:13.5px; color:var(--white-dim); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .my-id code{ background:var(--bg-card); padding:5px 10px; border-radius:6px; color:var(--blue-soft); }
+  .connect-row{ display:flex; gap:10px; }
+  .connect-row input{ flex:1; }
+  .action-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .video-status{ font-family:var(--mono); font-size:13px; color:var(--white-faint); min-height:18px; }
+
+  /* ---------- contact ---------- */
+  #contactForm{ display:flex; flex-direction:column; gap:14px; max-width:520px; }
+
+  footer{ text-align:center; padding:40px 24px 60px; color:var(--white-faint); font-size:13px; font-family:var(--mono); }
+
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--bg-card); border:1px solid var(--blue-soft); color:var(--white); padding:13px 22px; border-radius:999px; font-size:13.5px; z-index:200; opacity:0; transition:opacity .25s ease, transform .25s ease; pointer-events:none; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:880px){
+    .nav-links{ display:none; }
+    .about-grid{ grid-template-columns:1fr; }
+    .projects-grid{ grid-template-columns:1fr; }
+    .video-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= ENTRY GATE ================= -->
+  <div id="entryOverlay" class="entry-overlay">
+    <div class="entry-card">
+      <div class="entry-logo">⟡ lsokovv</div>
+
+      <div id="entryUserPane">
+        <h1>Xush kelibsiz</h1>
+        <p>Sayt bilan tanishish uchun ismingizni kiriting</p>
+        <input id="nameInput" type="text" placeholder="Ismingiz" maxlength="30" />
+        <button id="enterBtn" class="btn btn-primary">Kirish</button>
+        <button id="showAdminBtn" class="btn-link">Men administratorman</button>
+      </div>
+
+      <div id="entryAdminPane" class="hidden">
+        <h1>Administrator kirishi</h1>
+        <p>Login va parolni kiriting</p>
+        <input id="adminLogin" type="text" placeholder="Login" autocomplete="off" />
+        <input id="adminPass" type="password" placeholder="Parol" autocomplete="off" />
+        <div id="adminError" class="error-text hidden">Login yoki parol noto'g'ri</div>
+        <button id="adminEnterBtn" class="btn btn-primary">Kirish</button>
+        <button id="backToUserBtn" class="btn-link">Orqaga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SITE ================= -->
+  <div id="site" class="hidden">
+
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="brand">⟡ lsokovv</div>
+        <nav class="nav-links">
+          <a href="#about">Men haqimda</a>
+          <a href="#projects">Loyihalar</a>
+          <a href="#posts">Postlar</a>
+          <a href="#videochat">Video chat</a>
+          <a href="#contact">Aloqa</a>
+        </nav>
+        <div class="nav-user">
+          <span class="status-dot"></span>
+          <span id="navUserName"></span>
+          <span id="adminBadge" class="badge hidden">ADMIN</span>
+          <button id="logoutBtn" class="btn-ghost">Chiqish</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ---------- HERO ---------- -->
+    <section class="hero" id="hero">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-content">
+        <div class="eyebrow">// TARMOQ ONLAYN</div>
+        <h1>Raqamli bog'lanishlar<br/>quraman</h1>
+        <p class="hero-sub">Veb, 3D grafika va real-vaqt aloqa texnologiyalari bilan shug'ullanaman. Pastda — shu saytning o'zida ishlaydigan jonli video-chat orqali tasodifiy odam bilan yoki do'stingiz bilan gaplashing.</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">Loyihalarni ko'rish</a>
+          <a href="#videochat" class="btn btn-outline">Video chatga o'tish</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ABOUT ---------- -->
+    <section class="section" id="about">
+      <div class="eyebrow">// MEN HAQIMDA</div>
+      <div class="about-grid">
+        <img src="https://picsum.photos/seed/lsokovv-workspace/760/600" alt="Ish joyi" loading="lazy" />
+        <div>
+          <h2>Salom, men lsokovv</h2>
+          <p>Frontend va interaktiv veb-tajribalar bilan shug'ullanaman: 3D vizualizatsiya, animatsiyalar va real-vaqt aloqa (WebRTC) — mening asosiy qiziqishlarim. Bu sayt ham shunchaki portfolio emas, balki ishlaydigan kichik mahsulot: tashrifchilar ro'yxatdan o'tib kiradi, men esa kontentni boshqarib turaman.</p>
+          <ul class="skills">
+            <li>HTML / CSS / JS</li>
+            <li>Three.js · WebGL</li>
+            <li>WebRTC</li>
+            <li>UI / UX dizayn</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PROJECTS ---------- -->
+    <section class="section" id="projects">
+      <div class="eyebrow">// LOYIHALAR</div>
+      <h2>Tanlangan ishlar</h2>
+      <div class="projects-grid" id="projectsGrid">
+        <div class="tilt-card">
+          <img src="https://picsum.photos/seed/lsokovv-proj1/700/440" alt="Loyiha rasmi" />
+          <div class="tilt-body">
+            <h3>Real-vaqt video chat platformasi</h3>
+            <p>WebRTC asosida ishlaydigan, server kerak bo'lmaydigan peer-to-peer video aloqa moduli.</p>
+            <div class="tag-row"><span class="tag">WebRTC</span><span class="tag">JS</span><span class="tag">P2P</span></div>
+          </div>
+        </div>
+        <div class="tilt-card">
+          <img src="https://picsum.photos/seed/lsokovv-proj2/700/440" alt="Loyiha rasmi" />
+          <div class="tilt-body">
+            <h3>3D Portfolio Engine</h3>
+            <p>Three.js asosida qurilgan, tarmoq tugunlari shaklidagi interaktiv 3D fon animatsiyasi.</p>
+            <div class="tag-row"><span class="tag">Three.js</span><span class="tag">WebGL</span><span class="tag">3D</span></div>
+          </div>
+        </div>
+        <div class="tilt-card">
+          <img src="https://picsum.photos/seed/lsokovv-proj3/700/440" alt="Loyiha rasmi" />
+          <div class="tilt-body">
+            <h3>Tarmoq monitoring dashboard</h3>
+            <p>Tizim holatini jonli ko'rsatadigan, minimalist va tezkor interfeys.</p>
+            <div class="tag-row"><span class="tag">Dashboard</span><span class="tag">UI</span></div>
+          </div>
+        </div>
+        <div class="tilt-card">
+          <img src="https://picsum.photos/seed/lsokovv-proj4/700/440" alt="Loyiha rasmi" />
+          <div class="tilt-body">
+            <h3>Mobil ilova UI/UX</h3>
+            <p>Toza tipografiya va aniq mikro-animatsiyalarga asoslangan mobil interfeys dizayni.</p>
+            <div class="tag-row"><span class="tag">UI/UX</span><span class="tag">Mobile</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- POSTS ---------- -->
+    <section class="section" id="posts">
+      <div class="eyebrow">// POSTLAR</div>
+      <h2>So'nggi yozuvlar</h2>
+
+      <div id="composerWrap" class="composer hidden">
+        <textarea id="postText" placeholder="Fikringizni yozing..." maxlength="500"></textarea>
+        <input id="postImage" type="text" placeholder="Rasm havolasi (ixtiyoriy)" />
+        <div class="composer-footer">
+          <span id="charCount">0/500</span>
+          <button id="publishBtn" class="btn btn-primary">Joylash</button>
+        </div>
+      </div>
+
+      <div id="postsList" class="posts-list"></div>
+    </section>
+
+    <!-- ---------- VIDEO CHAT ---------- -->
+    <section class="section" id="videochat">
+      <div class="eyebrow">// VIDEO CHAT</div>
+      <h2>Jonli suhbat</h2>
+      <p style="color:var(--white-dim); margin:-10px 0 28px; max-width:640px;">Brauzerlar orasida to'g'ridan-to'g'ri (P2P) ulanadi — alohida server kerak emas. Tasodifiy suhbatdosh toping yoki do'stingizning ID raqamini kiritib unga to'g'ridan-to'g'ri ulaning.</p>
+
+      <div class="video-grid">
+        <div class="video-box">
+          <video id="localVideo" autoplay muted playsinline></video>
+          <span class="video-label">Siz</span>
+        </div>
+        <div class="video-box">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <span class="video-label">Suhbatdosh</span>
+        </div>
+      </div>
+
+      <div class="video-controls">
+        <div class="my-id">Sizning ID: <code id="myPeerId">ulanilmoqda...</code> <button id="copyIdBtn" class="btn-ghost small">Nusxalash</button></div>
+        <div class="connect-row">
+          <input id="friendIdInput" type="text" placeholder="Do'st ID sini kiriting" />
+          <button id="connectByIdBtn" class="btn btn-outline">Ulanish</button>
+        </div>
+        <div class="action-row">
+          <button id="randomChatBtn" class="btn btn-primary">Tasodifiy suhbatdosh topish</button>
+          <button id="nextBtn" class="btn btn-outline hidden">Keyingisi</button>
+          <button id="hangupBtn" class="btn-ghost hidden">Tugatish</button>
+        </div>
+        <div id="videoStatus" class="video-status"></div>
+      </div>
+    </section>
+
+    <!-- ---------- CONTACT ---------- -->
+    <section class="section" id="contact">
+      <div class="eyebrow">// ALOQA</div>
+      <h2>Bog'lanish</h2>
+      <form id="contactForm">
+        <input id="cName" placeholder="Ismingiz" required />
+        <input id="cEmail" type="email" placeholder="Email" required />
+        <textarea id="cMessage" placeholder="Xabaringiz" required></textarea>
+        <button class="btn btn-primary" type="submit" style="align-self:flex-start;">Yuborish</button>
+      </form>
+    </section>
+
+    <footer>⟡ lsokovv — barcha huquqlar himoyalangan</footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= LIBRARIES ================= -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+
+  <!-- ================= APP LOGIC ================= -->
+  <script>
+  (function(){
+    'use strict';
+
+    var ADMIN_LOGIN = 'lsokovv';
+    var ADMIN_PASS  = '123';
+    var currentUser = null;
+
+    function toast(msg){
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); }, 2600);
+    }
+
+    /* ============ ENTRY FLOW ============ */
+    var entryOverlay   = document.getElementById('entryOverlay');
+    var site           = document.getElementById('site');
+    var userPane       = document.getElementById('entryUserPane');
+    var adminPane      = document.getElementById('entryAdminPane');
+    var nameInput      = document.getElementById('nameInput');
+    var adminLoginInp  = document.getElementById('adminLogin');
+    var adminPassInp   = document.getElementById('adminPass');
+    var adminError     = document.getElementById('adminError');
+
+    document.getElementById('showAdminBtn').addEventListener('click', function(){
+      userPane.classList.add('hidden');
+      adminPane.classList.remove('hidden');
+    });
+    document.getElementById('backToUserBtn').addEventListener('click', function(){
+      adminPane.classList.add('hidden');
+      userPane.classList.remove('hidden');
+      adminError.classList.add('hidden');
+    });
+
+    document.getElementById('enterBtn').addEventListener('click', function(){
+      var name = nameInput.value.trim();
+      if(!name){ nameInput.focus(); nameInput.style.borderColor = '#ff6b81'; return; }
+      enterSite({ name: name, isAdmin: false });
+    });
+    nameInput.addEventListener('keydown', function(e){ if(e.key === 'Enter') document.getElementById('enterBtn').click(); });
+
+    document.getElementById('adminEnterBtn').addEventListener('click', function(){
+      var l = adminLoginInp.value.trim();
+      var p = adminPassInp.value;
+      if(l === ADMIN_LOGIN && p === ADMIN_PASS){
+        enterSite({ name: 'Administrator', isAdmin: true });
+      } else {
+        adminError.classList.remove('hidden');
+      }
+    });
+
+    function enterSite(user){
+      currentUser = user;
+      entryOverlay.classList.add('hidden');
+      site.classList.remove('hidden');
+      document.getElementById('navUserName').textContent = user.name;
+      document.getElementById('adminBadge').classList.toggle('hidden', !user.isAdmin);
+      document.getElementById('composerWrap').classList.toggle('hidden', !user.isAdmin);
+      initHeroScene();
+      initTilt();
+      renderPosts();
+      initPeer();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function(){
+      location.reload();
+    });
+
+    /* ============ POSTS ============ */
+    var posts = [
+      { author:'lsokovv', text:"Saytga xush kelibsiz! Bu yerda loyihalarim va qisqa yozuvlarimni joylab boraman.", image:'', time:'bugun' }
+    ];
+    var postsList = document.getElementById('postsList');
+
+    function renderPosts(){
+      postsList.innerHTML = '';
+      posts.forEach(function(p){
+        var card = document.createElement('div');
+        card.className = 'post-card';
+        var imgHtml = p.image ? '<img src="'+ p.image.replace(/"/g,'') +'" alt="post rasmi" loading="lazy"/>' : '';
+        card.innerHTML =
+          '<div class="post-head"><span class="post-author">'+ escapeHtml(p.author) +'</span><span>·</span><span>'+ escapeHtml(p.time) +'</span></div>'+
+          '<p class="post-text">'+ escapeHtml(p.text) +'</p>'+
+          imgHtml;
+        postsList.appendChild(card);
+      });
+    }
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, function(c){
+        return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c];
+      });
+    }
+
+    var postText = document.getElementById('postText');
+    var charCount = document.getElementById('charCount');
+    postText.addEventListener('input', function(){ charCount.textContent = postText.value.length + '/500'; });
+
+    document.getElementById('publishBtn').addEventListener('click', function(){
+      var text = postText.value.trim();
+      if(!text){ postText.focus(); return; }
+      var image = document.getElementById('postImage').value.trim();
+      posts.unshift({ author: currentUser.name, text: text, image: image, time: 'hozir' });
+      postText.value = ''; document.getElementById('postImage').value = ''; charCount.textContent = '0/500';
+      renderPosts();
+      toast('Post joylandi');
+    });
+
+    /* ============ TILT CARDS ============ */
+    function initTilt(){
+      document.querySelectorAll('.tilt-card').forEach(function(card){
+        card.addEventListener('mousemove', function(e){
+          var r = card.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = 'perspective(800px) rotateY('+ (x*10) +'deg) rotateX('+ (-y*10) +'deg) translateY(-4px)';
+        });
+        card.addEventListener('mouseleave', function(){ card.style.transform = 'perspective(800px) rotateY(0) rotateX(0)'; });
+      });
+    }
+
+    /* ============ THREE.JS HERO NETWORK ============ */
+    function initHeroScene(){
+      var canvas = document.getElementById('heroCanvas');
+      var hero = document.getElementById('hero');
+      if(typeof THREE === 'undefined') return;
+
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(60, hero.clientWidth / hero.clientHeight, 0.1, 1000);
+      camera.position.z = 22;
+
+      function resize(){
+        var w = hero.clientWidth, h = hero.clientHeight;
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      var group = new THREE.Group();
+      scene.add(group);
+
+      var COUNT = 70;
+      var positions = [];
+      for(var i=0;i<COUNT;i++){
+        var radius = 11 + Math.random()*3;
+        var theta = Math.random()*Math.PI*2;
+        var phi = Math.acos((Math.random()*2)-1);
+        var x = radius*Math.sin(phi)*Math.cos(theta);
+        var y = radius*Math.sin(phi)*Math.sin(theta);
+        var z = radius*Math.cos(phi);
+        positions.push(x,y,z);
+      }
+
+      var pointsGeo = new THREE.BufferGeometry();
+      pointsGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      var pointsMat = new THREE.PointsMaterial({ color: 0x7aa6ff, size: 0.45, transparent:true, opacity:0.9, sizeAttenuation:true });
+      var pointCloud = new THREE.Points(pointsGeo, pointsMat);
+      group.add(pointCloud);
+
+      var linePositions = [];
+      var maxDist = 6.2;
+      for(var a=0;a<COUNT;a++){
+        for(var b=a+1;b<COUNT;b++){
+          var ax=positions[a*3],ay=positions[a*3+1],az=positions[a*3+2];
+          var bx=positions[b*3],by=positions[b*3+1],bz=positions[b*3+2];
+          var d = Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by)+(az-bz)*(az-bz));
+          if(d < maxDist){
+            linePositions.push(ax,ay,az,bx,by,bz);
+          }
+        }
+      }
+      var lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+      var lineMat = new THREE.LineBasicMaterial({ color: 0x3b7dff, transparent:true, opacity:0.22 });
+      var lineSegments = new THREE.LineSegments(lineGeo, lineMat);
+      group.add(lineSegments);
+
+      var mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', function(e){
+        mouseX = (e.clientX / window.innerWidth) - 0.5;
+        mouseY = (e.clientY / window.innerHeight) - 0.5;
+      });
+
+      var clock = new THREE.Clock();
+      function animate(){
+        requestAnimationFrame(animate);
+        var t = clock.getElapsedTime();
+        group.rotation.y = t * 0.06 + mouseX * 0.4;
+        group.rotation.x = Math.sin(t*0.05)*0.15 + mouseY * 0.3;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    /* ============ CONTACT FORM ============ */
+    document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('cName').value.trim();
+      var email = document.getElementById('cEmail').value.trim();
+      var message = document.getElementById('cMessage').value.trim();
+      var subject = encodeURIComponent('Saytdan xabar: ' + name);
+      var body = encodeURIComponent(message + '\n\nJavob uchun email: ' + email);
+      window.location.href = 'mailto:youremail@example.com?subject=' + subject + '&body=' + body;
+      toast('Email mijozingiz ochilmoqda...');
+      e.target.reset();
+    });
+
+    /* ============ VIDEO CHAT (PeerJS, serverless) ============ */
+    var myPeer = null, localStream = null, currentCall = null, lobbyPeer = null;
+    var isBusy = false, isSearching = false;
+    var LOBBY_SLOTS = 6;
+    var LOBBY_PREFIX = 'lsokovv-portfolio-lobby-';
+
+    var localVideo  = document.getElementById('localVideo');
+    var remoteVideo = document.getElementById('remoteVideo');
+    var myPeerIdEl  = document.getElementById('myPeerId');
+    var videoStatus = document.getElementById('videoStatus');
+    var randomBtn   = document.getElementById('randomChatBtn');
+    var nextBtn     = document.getElementById('nextBtn');
+    var hangupBtn   = document.getElementById('hangupBtn');
+
+    function setStatus(msg){ videoStatus.textContent = msg; }
+
+    function ensureMedia(){
+      if(localStream) return Promise.resolve(localStream);
+      return navigator.mediaDevices.getUserMedia({ video:true, audio:true }).then(function(stream){
+        localStream = stream;
+        localVideo.srcObject = stream;
+        return stream;
+      }).catch(function(err){
+        setStatus("Kamera/mikrofonga ruhsat berilmadi");
+        throw err;
+      });
+    }
+
+    function initPeer(){
+      if(typeof Peer === 'undefined'){ setStatus('Video chat kutubxonasi yuklanmadi'); return; }
+      myPeer = new Peer(undefined, { debug: 0 });
+      myPeer.on('open', function(id){ myPeerIdEl.textContent = id; });
+      myPeer.on('call', function(call){
+        if(isBusy){ call.close(); return; }
+        ensureMedia().then(function(stream){
+          isBusy = true;
+          call.answer(stream);
+          wireCall(call);
+          setStatus('Suhbat boshlandi (do\'stingiz qo\'shildi)');
+          showInCallUI();
+        }).catch(function(){});
+      });
+      myPeer.on('error', function(err){ console.warn('Peer error', err); });
+    }
+
+    function wireCall(call){
+      currentCall = call;
+      call.on('stream', function(remoteStream){
+        remoteVideo.srcObject = remoteStream;
+      });
+      call.on('close', endCallCleanup);
+      call.on('error', endCallCleanup);
+    }
+
+    function showInCallUI(){
+      randomBtn.classList.add('hidden');
+      nextBtn.classList.remove('hidden');
+      hangupBtn.classList.remove('hidden');
+    }
+    function hideInCallUI(){
+      randomBtn.classList.remove('hidden');
+      nextBtn.classList.add('hidden');
+      hangupBtn.classList.add('hidden');
+    }
+
+    function endCallCleanup(){
+      if(currentCall){ try{ currentCall.close(); }catch(e){} currentCall = null; }
+      if(lobbyPeer){ try{ lobbyPeer.destroy(); }catch(e){} lobbyPeer = null; }
+      remoteVideo.srcObject = null;
+      isBusy = false;
+      isSearching = false;
+      hideInCallUI();
+      setStatus('Suhbat tugadi');
+    }
+
+    document.getElementById('copyIdBtn').addEventListener('click', function(){
+      var id = myPeerIdEl.textContent;
+      if(navigator.clipboard && id){
+        navigator.clipboard.writeText(id).then(function(){ toast('ID nusxalandi'); });
+      }
+    });
+
+    document.getElementById('connectByIdBtn').addEventListener('click', function(){
+      var targetId = document.getElementById('friendIdInput').value.trim();
+      if(!targetId || !myPeer) return;
+      if(targetId === myPeer.id){ setStatus("O'zingizga ulanib bo'lmaydi"); return; }
+      ensureMedia().then(function(stream){
+        setStatus('Ulanilmoqda...');
+        var call = myPeer.call(targetId, stream);
+        isBusy = true;
+        wireCall(call);
+        call.on('stream', function(){ showInCallUI(); setStatus('Suhbat boshlandi'); });
+      }).catch(function(){});
+    });
+
+    function startRandomSearch(){
+      ensureMedia().then(function(){
+        isSearching = true;
+        setStatus('Suhbatdosh qidirilmoqda...');
+        tryLobby(1);
+      }).catch(function(){});
+    }
+
+    function tryLobby(i){
+      if(!isSearching) return;
+      if(i > LOBBY_SLOTS){
+        setStatus("Hozircha bo'sh joy yo'q. Birozdan so'ng qayta urinib ko'ring");
+        isSearching = false;
+        return;
+      }
+      var slotId = LOBBY_PREFIX + i;
+      var hostPeer = new Peer(slotId, { debug: 0 });
+
+      hostPeer.on('open', function(){
+        lobbyPeer = hostPeer;
+        setStatus('Navbatda kutilmoqda... (' + i + '/' + LOBBY_SLOTS + ')');
+        hostPeer.on('call', function(call){
+          if(isBusy){ call.close(); return; }
+          isBusy = true; isSearching = false;
+          call.answer(localStream);
+          wireCall(call);
+          setStatus('Suhbat boshlandi');
+          showInCallUI();
+        });
+      });
+
+      hostPeer.on('error', function(err){
+        if(err.type === 'unavailable-id'){
+          var callerPeer = new Peer(undefined, { debug: 0 });
+          callerPeer.on('open', function(){
+            var call = callerPeer.call(slotId, localStream);
+            var connected = false;
+            var timeout = setTimeout(function(){
+              if(!connected){ try{ call.close(); }catch(e){} try{ callerPeer.destroy(); }catch(e){} tryLobby(i+1); }
+            }, 4000);
+            call.on('stream', function(remoteStream){
+              connected = true;
+              clearTimeout(timeout);
+              isBusy = true; isSearching = false;
+              remoteVideo.srcObject = remoteStream;
+              currentCall = call;
+              showInCallUI();
+              setStatus('Suhbat boshlandi');
+              call.on('close', endCallCleanup);
+            });
+            call.on('error', function(){ clearTimeout(timeout); try{ callerPeer.destroy(); }catch(e){} tryLobby(i+1); });
+          });
+        } else {
+          tryLobby(i+1);
+        }
+      });
+    }
+
+    randomBtn.addEventListener('click', startRandomSearch);
+    nextBtn.addEventListener('click', function(){ endCallCleanup(); startRandomSearch(); });
+    hangupBtn.addEventListener('click', endCallCleanup);
+
+  })();
+  </script>
+</body>
+</html>
